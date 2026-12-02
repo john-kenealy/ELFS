@@ -1,5 +1,5 @@
 mod day;
 
 fn main() {
-    day::one::solve_two()
+    day::two::solve_two()
 }
