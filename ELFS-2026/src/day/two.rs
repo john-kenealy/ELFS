@@ -1,16 +1,20 @@
 #![allow(dead_code)]
 
 use std::collections::{HashMap, VecDeque};
-use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::panic::panic_any;
+use crate::utils::import::import_chars;
 
-pub fn solve() {
-    let data = import("inputs/2");
+pub fn solve(part: i8) {
+    let data = import_chars("inputs/2");
 
     use std::time::Instant;
     let now = Instant::now();
 
-    let answer = solver(data);
+    let answer = match part {
+        1 => solve_part_one(data),
+        2 => solve_part_two(data),
+        _ => panic_any("ahhh")
+    };
 
     println!("Answer: {:?}", answer);
 
@@ -18,7 +22,7 @@ pub fn solve() {
     println!("Elapsed: {:.2?}", elapsed);
 }
 
-fn solver(data: Vec<char>) -> isize {
+fn solve_part_one(data: Vec<char>) -> isize {
     let mut traveled = 0;
 
     let mut waypoint_pattern: VecDeque<char> = VecDeque::from(['r', 'o', 'y', 'g', 'b', 'v']);
@@ -40,36 +44,9 @@ fn solver(data: Vec<char>) -> isize {
     traveled
 }
 
-fn import(path: &str) -> Vec<char> {
-    let doc = File::open(path).expect("where file");
-    let reader = BufReader::new(doc);
-
-    let mut chars: Vec<char> = vec![];
-
-    reader
-        .lines()
-        .for_each(|l| l.unwrap().chars().for_each(|c| chars.push(c)));
-
-    chars
-}
-
 //////////////////////////////////////////////////////////////////////////
 
-pub fn solve_two() {
-    let data = import("inputs/2");
-
-    use std::time::Instant;
-    let now = Instant::now();
-
-    let answer = solver_two(data);
-
-    println!("Answer: {:?}", answer);
-
-    let elapsed = now.elapsed();
-    println!("Elapsed: {:.2?}", elapsed);
-}
-
-fn solver_two(data: Vec<char>) -> isize {
+fn solve_part_two(data: Vec<char>) -> isize {
     let mut traveled = 0;
 
     println!("guess {:?}", data.len()*6);
@@ -88,7 +65,6 @@ fn solver_two(data: Vec<char>) -> isize {
         }
     });
 
-    // println!("instruction map {:?}", instructionMap);
     x.iter().for_each(|x| {
 
         let instructions = instructionMap.get(x);
@@ -96,7 +72,6 @@ fn solver_two(data: Vec<char>) -> isize {
         if !instructions.is_none() {
             instructions.unwrap().iter().for_each(|wp| {
 
-                // println!("waypoint pattern x {:?}", waypoint_pattern);
                 let pop = waypoint_pattern.pop_front().unwrap();
                 waypoint_pattern.push_back(pop);
 
